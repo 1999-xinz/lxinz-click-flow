@@ -2,6 +2,9 @@ import "./style.css"
 
 import { useCallback, useEffect, useRef, useState } from "react"
 
+// Provide a minimal ambient `chrome` to satisfy TS in this environment
+declare const chrome: any
+
 type NodeStatus = "idle" | "running" | "success" | "failed" | "timeout"
 type SelectorType = "css" | "xpath"
 
@@ -147,10 +150,7 @@ const waitForTabReady = (tabId: number, timeout = 30000): Promise<boolean> => {
       chrome.tabs.onUpdated.removeListener(listener)
       resolve(false)
     }, timeout)
-    const listener = (
-      updatedTabId: number,
-      changeInfo: chrome.tabs.TabChangeInfo
-    ) => {
+    const listener = (updatedTabId: number, changeInfo: any) => {
       if (updatedTabId === tabId && changeInfo.status === "complete") {
         clearTimeout(timer)
         chrome.tabs.onUpdated.removeListener(listener)
@@ -228,6 +228,110 @@ const InputRow = ({
 
 const baseInput =
   "w-full text-xs rounded border border-gray-200 px-2 py-1 bg-white focus:outline-none focus:border-blue-400 placeholder:text-gray-300"
+
+const validateAndNormalizeCards = (raw: unknown): WorkflowCard[] => {
+  if (!Array.isArray(raw)) {
+    throw new Error("JSON 顶层必须是工作流数组")
+  }
+
+  return raw.map((item, index) => {
+    if (!item || typeof item !== "object") {
+      throw new Error(`第 ${index + 1} 个工作流不是有效对象`)
+    }
+
+    const card = item as Record<string, any>
+    const nodes = Array.isArray(card.nodes) ? card.nodes : []
+
+    return {
+      id: typeof card.id === "string" && card.id.trim() ? card.id : genId(),
+      name:
+        typeof card.name === "string" && card.name.trim()
+          ? card.name
+          : `工作流${index + 1}`,
+      url: typeof card.url === "string" ? card.url : "",
+      repeat: Boolean(card.repeat),
+      collapsed: Boolean(card.collapsed),
+      running: false,
+      nodes: nodes.map((node, nodeIndex) => {
+        if (!node || typeof node !== "object") {
+          throw new Error(
+            `第 ${index + 1} 个工作流的第 ${nodeIndex + 1} 个节点不是有效对象`
+          )
+        }
+
+        const record = node as Record<string, any>
+
+        if (record.type === "action") {
+          return {
+            id:
+              typeof record.id === "string" && record.id.trim()
+                ? record.id
+                : genId(),
+            type: "action" as const,
+            label:
+              typeof record.label === "string" && record.label.trim()
+                ? record.label
+                : `操作节点${nodeIndex + 1}`,
+            waitSelector:
+              typeof record.waitSelector === "string"
+                ? record.waitSelector
+                : "",
+            waitSelectorType:
+              record.waitSelectorType === "xpath" ? "xpath" : "css",
+            clickSelector:
+              typeof record.clickSelector === "string"
+                ? record.clickSelector
+                : "",
+            clickSelectorType:
+              record.clickSelectorType === "xpath" ? "xpath" : "css",
+            timeout:
+              typeof record.timeout === "number" &&
+              Number.isFinite(record.timeout)
+                ? record.timeout
+                : 10000,
+            status: "idle" as NodeStatus,
+            reason: undefined
+          }
+        }
+
+        if (record.type !== "query") {
+          throw new Error(
+            `第 ${index + 1} 个工作流的第 ${nodeIndex + 1} 个节点类型无效`
+          )
+        }
+
+        return {
+          id:
+            typeof record.id === "string" && record.id.trim()
+              ? record.id
+              : genId(),
+          type: "query" as const,
+          label:
+            typeof record.label === "string" && record.label.trim()
+              ? record.label
+              : `查询节点${nodeIndex + 1}`,
+          selector: typeof record.selector === "string" ? record.selector : "",
+          selectorType: record.selectorType === "xpath" ? "xpath" : "css",
+          checkType: record.checkType === "attribute" ? "attribute" : "text",
+          expectedValue:
+            typeof record.expectedValue === "string"
+              ? record.expectedValue
+              : "",
+          attributeName:
+            typeof record.attributeName === "string"
+              ? record.attributeName
+              : "",
+          exact: Boolean(record.exact),
+          status: "idle" as NodeStatus,
+          actualValue: undefined,
+          matched: undefined,
+          reason: undefined,
+          skipped: undefined
+        }
+      })
+    }
+  })
+}
 
 const QueryNodeCard = ({
   node,
@@ -375,7 +479,11 @@ const QueryNodeCard = ({
                     ? "text-green-600 font-medium"
                     : "text-red-500"
               }>
-              {node.skipped ? "↷ 已跳过" : node.matched ? "✓ 已匹配" : "✗ 未匹配"}
+              {node.skipped
+                ? "↷ 已跳过"
+                : node.matched
+                  ? "✓ 已匹配"
+                  : "✗ 未匹配"}
             </span>
           </div>
           {node.reason && (
@@ -658,13 +766,23 @@ export function WorkflowManager() {
   const [selectedCardIds, setSelectedCardIds] = useState<string[]>([])
   const [searchKeyword, setSearchKeyword] = useState("")
   const [activeDirectoryId, setActiveDirectoryId] = useState<string>("")
+  const [showImportModal, setShowImportModal] = useState(false)
+  const [importText, setImportText] = useState("")
+  const [importError, setImportError] = useState("")
+  const [importSuccess, setImportSuccess] = useState("")
+  const [pendingImportCards, setPendingImportCards] = useState<
+    WorkflowCard[] | null
+  >(null)
   const cardsRef = useRef<WorkflowCard[]>([])
   const stopFlagsRef = useRef<Record<string, boolean>>({})
   const executionSessionsRef = useRef<Record<string, number>>({})
   const activeTabsRef = useRef<Record<string, number>>({})
-  const activeQueryRequestsRef = useRef<Record<string, { nodeId: string; requestId: string } | undefined>>({})
+  const activeQueryRequestsRef = useRef<
+    Record<string, { nodeId: string; requestId: string } | undefined>
+  >({})
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)
   const cardElementRefs = useRef<Record<string, HTMLDivElement | null>>({})
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
   const hasRunnableCards = cards.some((card) => card.url)
   const runnableSelectedCards = cards.filter(
     (card) => selectedCardIds.includes(card.id) && card.url
@@ -843,6 +961,77 @@ export function WorkflowManager() {
     )
   }
 
+  const closeImportModal = () => {
+    setShowImportModal(false)
+    setImportText("")
+    setImportError("")
+    setImportSuccess("")
+    setPendingImportCards(null)
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ""
+    }
+  }
+
+  const parseImportCards = (sourceText: string) => {
+    const trimmed = sourceText.trim()
+    if (!trimmed) {
+      throw new Error("请先粘贴 JSON 内容或选择 JSON 文件")
+    }
+
+    const parsed = JSON.parse(trimmed)
+    return validateAndNormalizeCards(parsed)
+  }
+
+  const handleImportTextValidate = () => {
+    try {
+      const nextCards = parseImportCards(importText)
+      setPendingImportCards(nextCards)
+      setImportError("")
+      setImportSuccess(`JSON 校验通过，共 ${nextCards.length} 个工作流`)
+    } catch (error) {
+      setPendingImportCards(null)
+      setImportSuccess("")
+      setImportError(
+        error instanceof Error ? error.message : "JSON 校验失败，请检查格式"
+      )
+    }
+  }
+
+  const handleImportFile = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    try {
+      const fileText = await file.text()
+      setImportText(fileText)
+      const nextCards = parseImportCards(fileText)
+      setPendingImportCards(nextCards)
+      setImportError("")
+      setImportSuccess(
+        `已读取文件「${file.name}」，共 ${nextCards.length} 个工作流`
+      )
+    } catch (error) {
+      setPendingImportCards(null)
+      setImportSuccess("")
+      setImportError(
+        error instanceof Error ? error.message : "文件读取或解析失败"
+      )
+    }
+  }
+
+  const applyImportedCards = () => {
+    if (!pendingImportCards) return
+
+    resetCardExecutionStates()
+    setSelectedCardIds([])
+    setSearchKeyword("")
+    setCards(pendingImportCards)
+    cardsRef.current = pendingImportCards
+    closeImportModal()
+  }
+
   const toggleCardSelected = (cardId: string) => {
     setSelectedCardIds((prev) =>
       prev.includes(cardId)
@@ -891,7 +1080,7 @@ export function WorkflowManager() {
       }))
     }))
 
-    let tab: chrome.tabs.Tab
+    let tab: any
     try {
       tab = await chrome.tabs.create({ url: card.url, active: false })
     } catch {
@@ -927,7 +1116,10 @@ export function WorkflowManager() {
         let runFailed = false
 
         for (const node of currentCard.nodes) {
-          if (stopFlagsRef.current[cardId] || !isSessionCurrent(cardId, sessionId)) {
+          if (
+            stopFlagsRef.current[cardId] ||
+            !isSessionCurrent(cardId, sessionId)
+          ) {
             runFailed = true
             break
           }
@@ -1126,6 +1318,18 @@ export function WorkflowManager() {
             </div>
             <div className="flex items-center gap-2">
               <button
+                onClick={() => setShowImportModal(true)}
+                title="导入 JSON 配置"
+                className="shrink-0 min-w-[120px] px-3 py-1.5 rounded-lg border border-violet-300 bg-violet-50 text-xs font-medium text-violet-700 transition-colors hover:bg-violet-100">
+                导入 JSON 配置
+              </button>
+              <button
+                onClick={() => resetCardExecutionStates()}
+                title="刷新当前执行状态"
+                className="shrink-0 min-w-[148px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50">
+                刷新执行状态
+              </button>
+              <button
                 onClick={handleExecuteSelected}
                 disabled={!hasRunnableSelectedCards}
                 title="执行勾选的工作流"
@@ -1135,12 +1339,6 @@ export function WorkflowManager() {
                     : "border border-gray-300 bg-gray-100 text-gray-600 cursor-not-allowed"
                 }`}>
                 执行勾选工作流
-              </button>
-              <button
-                onClick={() => resetCardExecutionStates()}
-                title="刷新当前执行状态"
-                className="shrink-0 min-w-[148px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50">
-                刷新执行状态
               </button>
               <button
                 onClick={handleExecuteAll}
@@ -1306,6 +1504,155 @@ export function WorkflowManager() {
           </div>
         </div>
       </div>
+
+      {showImportModal && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/35 px-4 backdrop-blur-[2px]">
+          <div className="w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
+            <div className="flex items-start justify-between border-b border-slate-100 bg-slate-50 px-5 py-4">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-800">
+                  导入工作流 JSON 配置
+                </h2>
+                <p className="mt-1 text-xs text-slate-500">
+                  支持直接粘贴 JSON，或选择本地 `.json`
+                  文件。确认导入后会覆盖当前页面中的工作流内容，并写入本地存储键
+                  `lxz_workflow_cards`。
+                </p>
+              </div>
+              <button
+                onClick={closeImportModal}
+                className="rounded-md px-2 py-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600">
+                ✕
+              </button>
+            </div>
+
+            <div className="flex flex-col gap-4 px-5 py-4">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => fileInputRef.current?.click()}
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50">
+                    选择 JSON 文件
+                  </button>
+                  <button
+                    onClick={handleImportTextValidate}
+                    className="rounded-lg border border-blue-500 bg-blue-500 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-600">
+                    校验 JSON 内容
+                  </button>
+                  <button
+                    onClick={() => {
+                      setImportText("")
+                      setPendingImportCards(null)
+                      setImportError("")
+                      setImportSuccess("")
+                      if (fileInputRef.current) fileInputRef.current.value = ""
+                    }}
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50">
+                    清空
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".json,application/json"
+                    onChange={handleImportFile}
+                    className="hidden"
+                  />
+                </div>
+
+                {pendingImportCards && (
+                  <div className="mt-3 grid grid-cols-3 gap-2">
+                    <div className="rounded-lg bg-white px-3 py-2">
+                      <div className="text-[10px] uppercase tracking-wide text-slate-400">
+                        工作流数量
+                      </div>
+                      <div className="mt-1 text-sm font-semibold text-slate-700">
+                        {pendingImportCards.length}
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-white px-3 py-2">
+                      <div className="text-[10px] uppercase tracking-wide text-slate-400">
+                        可执行工作流
+                      </div>
+                      <div className="mt-1 text-sm font-semibold text-slate-700">
+                        {pendingImportCards.filter((card) => card.url).length}
+                      </div>
+                    </div>
+                    <div className="rounded-lg bg-white px-3 py-2">
+                      <div className="text-[10px] uppercase tracking-wide text-slate-400">
+                        总节点数
+                      </div>
+                      <div className="mt-1 text-sm font-semibold text-slate-700">
+                        {pendingImportCards.reduce(
+                          (total, card) => total + card.nodes.length,
+                          0
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {importError && (
+                  <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">
+                    {importError}
+                  </div>
+                )}
+
+                {importSuccess && !importError && (
+                  <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+                    {importSuccess}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-xs font-medium text-slate-600">
+                    JSON 内容
+                  </label>
+                  <span className="text-[11px] text-slate-400">
+                    推荐直接粘贴 `localStorage.lxz_workflow_cards`
+                    导出的数组内容
+                  </span>
+                </div>
+                <textarea
+                  value={importText}
+                  onChange={(event) => {
+                    setImportText(event.target.value)
+                    setPendingImportCards(null)
+                    setImportError("")
+                    setImportSuccess("")
+                  }}
+                  placeholder='粘贴 JSON，例如: [{"id":"xxx","name":"工作流A","url":"https://...","nodes":[]}]'
+                  className="min-h-[320px] w-full rounded-xl border border-slate-200 bg-slate-950 px-4 py-3 font-mono text-xs leading-6 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-slate-100 bg-white px-5 py-4">
+              <p className="text-[11px] text-slate-400">
+                导入会保留 JSON 中的工作流结构，并自动补齐缺失字段为默认值。
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={closeImportModal}
+                  className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50">
+                  取消
+                </button>
+                <button
+                  onClick={applyImportedCards}
+                  disabled={!pendingImportCards}
+                  className={`rounded-lg px-4 py-2 text-xs font-medium transition ${
+                    pendingImportCards
+                      ? "bg-violet-600 text-white hover:bg-violet-700"
+                      : "cursor-not-allowed bg-slate-200 text-slate-400"
+                  }`}>
+                  确认导入并覆盖
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
