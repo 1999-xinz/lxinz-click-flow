@@ -183,11 +183,11 @@ const sendMessageToTab = (tabId: number, message: any): Promise<any> => {
 }
 
 const statusColors: Record<NodeStatus, string> = {
-  idle: "text-gray-400",
-  running: "text-blue-500",
-  success: "text-green-500",
-  failed: "text-red-500",
-  timeout: "text-orange-500"
+  idle: "text-[#858588]",
+  running: "text-cyan-400",
+  success: "text-emerald-400",
+  failed: "text-rose-400",
+  timeout: "text-amber-400"
 }
 
 const statusLabels: Record<NodeStatus, string> = {
@@ -219,7 +219,7 @@ const InputRow = ({
   children: React.ReactNode
 }) => (
   <div className="flex flex-col gap-0.5">
-    <span className="text-[10px] text-gray-400 uppercase tracking-wide">
+    <span className="text-[10px] uppercase tracking-wide text-[#858588]">
       {label}
     </span>
     {children}
@@ -227,7 +227,7 @@ const InputRow = ({
 )
 
 const baseInput =
-  "w-full text-xs rounded border border-gray-200 px-2 py-1 bg-white focus:outline-none focus:border-blue-400 placeholder:text-gray-300"
+  "w-full rounded border border-[#3a3b40] bg-[#181818] px-2 py-1 text-xs text-white placeholder:text-[#858588] focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/20"
 
 const validateAndNormalizeCards = (raw: unknown): WorkflowCard[] => {
   if (!Array.isArray(raw)) {
@@ -345,16 +345,16 @@ const QueryNodeCard = ({
   onCancelWait: () => void
 }) => {
   return (
-    <div className="rounded-lg border border-dashed border-purple-200 bg-purple-50/50 p-3 flex flex-col gap-2">
+    <div className="flex flex-col gap-2 rounded-xl border border-[#34363a] bg-[#25262a] p-3">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-semibold text-purple-500 uppercase tracking-wider">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-cyan-300">
           ◈ 查询节点
         </span>
         <div className="flex items-center gap-2">
           <StatusDot status={node.status} />
           <button
             onClick={onDelete}
-            className="text-gray-300 hover:text-red-400 text-sm leading-none"
+            className="text-sm leading-none text-[#858588] transition hover:text-rose-400"
             title="删除节点">
             ✕
           </button>
@@ -445,16 +445,16 @@ const QueryNodeCard = ({
             onChange={(e) => onUpdate({ exact: e.target.checked })}
             className="accent-purple-500"
           />
-          <span className="text-xs text-gray-500">精确匹配</span>
+          <span className="text-xs text-white">精确匹配</span>
         </label>
         <div className="ml-auto flex items-center gap-2">
-          <span className="text-[11px] text-purple-500">
+          <span className="text-[11px] text-[#858588]">
             未命中时将持续等待，手动取消可直接跳过
           </span>
           {node.status === "running" && (
             <button
               onClick={onCancelWait}
-              className="rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 transition hover:bg-amber-100">
+              className="rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-300 transition hover:bg-amber-500/20">
               取消等待并跳过
             </button>
           )}
@@ -462,22 +462,22 @@ const QueryNodeCard = ({
       </div>
 
       {node.status !== "idle" && node.status !== "running" && (
-        <div className="rounded bg-white border border-gray-100 px-2 py-1.5 text-[11px] flex flex-col gap-0.5">
+        <div className="flex flex-col gap-0.5 rounded-lg border border-[#34363a] bg-[#181818] px-2 py-1.5 text-[11px]">
           <div className="flex items-center gap-1.5">
-            <span className="text-gray-400">实际值：</span>
-            <span className="text-gray-700 break-all">
+            <span className="text-[#858588]">实际值：</span>
+            <span className="break-all text-white">
               {node.actualValue ?? "(空)"}
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-gray-400">匹配：</span>
+            <span className="text-[#858588]">匹配：</span>
             <span
               className={
                 node.skipped
-                  ? "text-amber-600 font-medium"
+                  ? "font-medium text-amber-300"
                   : node.matched
-                    ? "text-green-600 font-medium"
-                    : "text-red-500"
+                    ? "font-medium text-emerald-400"
+                    : "text-rose-400"
               }>
               {node.skipped
                 ? "↷ 已跳过"
@@ -489,7 +489,7 @@ const QueryNodeCard = ({
           {node.reason && (
             <div
               className={`break-all pt-0.5 ${
-                node.skipped ? "text-amber-600" : "text-red-500"
+                node.skipped ? "text-amber-300" : "text-rose-400"
               }`}>
               {node.reason}
             </div>
@@ -510,16 +510,16 @@ const ActionNodeCard = ({
   onDelete: () => void
 }) => {
   return (
-    <div className="rounded-lg border border-dashed border-blue-200 bg-blue-50/50 p-3 flex flex-col gap-2">
+    <div className="flex flex-col gap-2 rounded-xl border border-[#34363a] bg-[#25262a] p-3">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-semibold text-blue-500 uppercase tracking-wider">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-cyan-300">
           ⚡ 操作节点
         </span>
         <div className="flex items-center gap-2">
           <StatusDot status={node.status} />
           <button
             onClick={onDelete}
-            className="text-gray-300 hover:text-red-400 text-sm leading-none"
+            className="text-sm leading-none text-[#858588] transition hover:text-rose-400"
             title="删除节点">
             ✕
           </button>
@@ -596,7 +596,7 @@ const ActionNodeCard = ({
       </div>
 
       <div className="flex items-center justify-end gap-1">
-        <span className="text-[10px] text-gray-400">超时(ms)</span>
+        <span className="text-[10px] text-[#858588]">超时(ms)</span>
         <input
           type="number"
           className={`${baseInput} w-24`}
@@ -606,7 +606,7 @@ const ActionNodeCard = ({
       </div>
 
       {node.status !== "idle" && node.status !== "running" && node.reason && (
-        <div className="rounded bg-white border border-gray-100 px-2 py-1 text-[11px] text-gray-500 break-all">
+        <div className="break-all rounded-lg border border-[#34363a] bg-[#181818] px-2 py-1 text-[11px] text-white">
           {node.reason}
         </div>
       )}
@@ -658,33 +658,33 @@ const WorkflowCardView = ({
   }
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white shadow-sm overflow-hidden flex flex-col">
-      <div className="bg-gray-50 border-b border-gray-100 px-3 py-2.5 flex flex-col gap-2">
+    <div className="flex flex-col overflow-hidden rounded-[22px] border border-[#34363a] bg-[#25262a]">
+      <div className="flex flex-col gap-2 border-b border-[#34363a] bg-[#25262a] px-3 py-2.5">
         <div className="flex items-center gap-2">
           <input
-            className="flex-1 text-sm font-semibold bg-transparent border-none outline-none text-gray-800 placeholder:text-gray-300"
+            className="flex-1 border-none bg-transparent text-sm font-semibold text-white outline-none placeholder:text-[#858588]"
             value={card.name}
             onChange={(e) => onUpdate({ name: e.target.value })}
             placeholder="工作流名称"
           />
-          <label className="flex items-center gap-1.5 text-xs text-gray-500 cursor-pointer shrink-0">
+          <label className="flex shrink-0 cursor-pointer items-center gap-1.5 text-xs text-[#d4d4d4]">
             <input
               type="checkbox"
               checked={card.repeat}
               onChange={(e) => onUpdate({ repeat: e.target.checked })}
-              className="accent-blue-500"
+              className="accent-cyan-400"
             />
             循环执行
           </label>
           <button
             onClick={() => onUpdate({ collapsed: !card.collapsed })}
-            className="text-gray-400 hover:text-gray-600 text-xs px-1"
+            className="px-1 text-xs text-[#858588] transition hover:text-white"
             title={card.collapsed ? "展开操作区域" : "折叠操作区域"}>
             {card.collapsed ? "展开" : "折叠"}
           </button>
           <button
             onClick={confirmDelete}
-            className="text-gray-300 hover:text-red-400 text-xs px-1"
+            className="px-1 text-xs text-[#858588] transition hover:text-rose-300"
             title="删除工作流">
             删除
           </button>
@@ -699,16 +699,16 @@ const WorkflowCardView = ({
           <button
             onClick={onExecute}
             disabled={!card.running && !card.url}
-            className="shrink-0 px-3 py-1 rounded text-xs font-medium bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+            className="shrink-0 rounded-lg bg-cyan-500 px-3 py-1 text-xs font-semibold text-black transition-colors hover:bg-cyan-400 disabled:cursor-not-allowed disabled:bg-[#34363a] disabled:text-[#858588]">
             {card.running ? "停止" : "执行"}
           </button>
         </div>
       </div>
 
       {!card.collapsed && (
-        <div className="min-h-0 overflow-y-auto px-3 py-3 flex flex-col gap-2">
+        <div className="min-h-0 overflow-y-auto px-3 py-3 flex flex-col gap-2 bg-[rgb(60,70,80)]/50">
           {card.nodes.length === 0 && (
-            <p className="text-center text-xs text-gray-300 py-2">
+            <p className="py-2 text-center text-xs text-[#858588]">
               暂无执行节点，点击下方按钮添加
             </p>
           )}
@@ -716,11 +716,11 @@ const WorkflowCardView = ({
           {card.nodes.map((node, idx) => (
             <div key={node.id} className="flex gap-2">
               <div className="flex flex-col items-center pt-3">
-                <span className="w-5 h-5 rounded-full bg-gray-100 text-gray-400 text-[10px] flex items-center justify-center font-medium shrink-0">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#181818] text-[10px] font-medium text-white">
                   {idx + 1}
                 </span>
                 {idx < card.nodes.length - 1 && (
-                  <div className="w-px flex-1 mt-1 bg-gray-100 min-h-[8px]" />
+                  <div className="mt-1 min-h-[8px] w-px flex-1 bg-[#34363a]" />
                 )}
               </div>
               <div className="flex-1 min-w-0">
@@ -745,12 +745,12 @@ const WorkflowCardView = ({
           <div className="flex gap-2 pt-1">
             <button
               onClick={() => addNode("action")}
-              className="flex-1 py-1.5 rounded border border-dashed border-blue-200 text-xs text-blue-400 hover:bg-blue-50 transition-colors">
+              className="flex-1 rounded-xl border border-dashed border-[#3a3b40] bg-[#181818] py-1.5 text-xs font-medium text-cyan-300 transition-colors hover:bg-[#202124]">
               + 操作节点
             </button>
             <button
               onClick={() => addNode("query")}
-              className="flex-1 py-1.5 rounded border border-dashed border-purple-200 text-xs text-purple-400 hover:bg-purple-50 transition-colors">
+              className="flex-1 rounded-xl border border-dashed border-[#3a3b40] bg-[#181818] py-1.5 text-xs font-medium text-violet-300 transition-colors hover:bg-[#202124]">
               + 查询节点
             </button>
           </div>
@@ -1352,39 +1352,40 @@ export function WorkflowManager() {
   }
 
   return (
-    <div className="h-screen w-full overflow-hidden bg-[#f7f8fc] text-black">
-      <div className="fixed inset-x-0 top-0 z-[60] bg-[#f7f8fc]">
-        <div className="border-b border-gray-100 bg-white px-4 py-3">
+    <div className="h-screen w-full overflow-hidden bg-[#181818] text-white">
+      <div className="fixed inset-x-0 top-0 z-[60] bg-[#181818]/95 backdrop-blur">
+        <div className="border-b border-[#34363a] bg-[#181818] px-4 py-3">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-sm font-semibold text-gray-800">
-                工作流管理
+              <h1 className="text-sm font-semibold text-white">
+                Lxinz Click Flow
               </h1>
-              <p className="text-[10px] text-gray-400">
-                {cards.length} 个工作流
+              <p className="text-[10px] text-[#858588]">
+                Lxinz Click Flow 是一个 Chrome
+                插件，旨在帮助用户通过可视化界面创建和管理自动化工作流。用户可以轻松地将不同的操作节点连接起来，实现复杂的自动化任务。
               </p>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setShowImportModal(true)}
                 title="导入 JSON 配置"
-                className="shrink-0 min-w-[120px] px-3 py-1.5 rounded-lg border border-violet-300 bg-violet-50 text-xs font-medium text-violet-700 transition-colors hover:bg-violet-100">
+                className="shrink-0 min-w-[120px] rounded-lg border border-[#3a3b40] bg-[#25262a] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#2b2c31]">
                 导入 JSON 配置
               </button>
               <button
                 onClick={() => resetCardExecutionStates()}
                 title="刷新当前执行状态"
-                className="shrink-0 min-w-[148px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50">
+                className="shrink-0 min-w-[148px] rounded-lg border border-[#3a3b40] bg-[#25262a] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#2b2c31]">
                 刷新执行状态
               </button>
               <button
                 onClick={handleExecuteSelected}
                 disabled={!hasRunnableSelectedCards}
                 title="执行勾选的工作流"
-                className={`shrink-0 min-w-[132px] px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                className={`shrink-0 min-w-[132px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                   hasRunnableSelectedCards
-                    ? "border border-amber-500 bg-amber-400 text-white hover:bg-amber-500"
-                    : "border border-gray-300 bg-gray-100 text-gray-600 cursor-not-allowed"
+                    ? "border border-[#3a3b40] bg-[#25262a] text-white hover:bg-[#2b2c31]"
+                    : "cursor-not-allowed border border-[#3a3b40] bg-[#25262a] text-[#858588]"
                 }`}>
                 执行勾选工作流
               </button>
@@ -1392,27 +1393,27 @@ export function WorkflowManager() {
                 onClick={handleExecuteAll}
                 disabled={!runningAll && !hasRunnableCards}
                 title={runningAll ? "停止所有工作流" : "执行所有工作流"}
-                className={`shrink-0 min-w-[112px] px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                className={`shrink-0 min-w-[112px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                   !runningAll && !hasRunnableCards
-                    ? "border border-gray-300 bg-gray-100 text-gray-600 cursor-not-allowed"
-                    : "border border-emerald-600 bg-emerald-500 text-white hover:bg-emerald-600"
+                    ? "cursor-not-allowed border border-[#3a3b40] bg-[#25262a] text-[#858588]"
+                    : "border border-emerald-500 bg-emerald-500 text-black hover:bg-emerald-400"
                 }`}>
                 {runningAll ? "停止所有工作流" : "执行所有工作流"}
               </button>
               <button
                 onClick={addCard}
-                className="px-3 py-1.5 rounded-lg bg-blue-500 text-white text-xs font-medium hover:bg-blue-600 transition-colors">
+                className="rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-medium text-black transition-colors hover:bg-cyan-400">
                 + 新增工作流
               </button>
             </div>
           </div>
         </div>
 
-        <div className="border-b border-slate-200 bg-slate-100/90 px-4 py-3 backdrop-blur">
+        <div className="border-b border-[#34363a] bg-[#181818] px-4 py-3">
           <div className="w-full">
             <div style={contentStyle}>
               <input
-                className="w-full text-xs rounded-lg border border-slate-300 px-3 py-2 bg-white/95 text-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 transition"
+                className="w-full rounded-xl border border-[#3a3b40] bg-[#25262a] px-3 py-2 text-xs text-white placeholder:text-[#858588] transition focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400/20"
                 value={searchKeyword}
                 onChange={(e) => setSearchKeyword(e.target.value)}
                 placeholder="搜索工作流名称"
@@ -1423,21 +1424,19 @@ export function WorkflowManager() {
       </div>
 
       <div style={sidebarStyle}>
-        <div className="rounded-2xl border border-slate-200 bg-white px-3 py-3 shadow-sm ring-1 ring-slate-100">
+        <div className="rounded-[24px] border border-[#34363a] bg-[#25262a] px-3 py-3">
           <div className="flex items-center justify-between gap-2 pb-2">
             <div>
-              <h2 className="text-xs font-semibold text-slate-700">
-                工作流目录
-              </h2>
-              <p className="text-[10px] text-slate-400">点击名称快速定位卡片</p>
+              <h2 className="text-xs font-semibold text-white">工作流目录</h2>
+              <p className="text-[10px] text-[#858588]">点击名称快速定位卡片</p>
             </div>
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] text-slate-500">
+            <span className="rounded-full bg-[#181818] px-2 py-0.5 text-[10px] text-white">
               {filteredCards.length}
             </span>
           </div>
 
           {filteredCards.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-3 py-5 text-center text-[11px] text-slate-400">
+            <div className="rounded-xl border border-dashed border-[#3a3b40] bg-[#181818] px-3 py-5 text-center text-[11px] text-[#858588]">
               暂无可定位的工作流
             </div>
           ) : (
@@ -1452,25 +1451,23 @@ export function WorkflowManager() {
                       onClick={() => handleDirectoryJump(card.id)}
                       className={`group flex w-full items-start gap-2 rounded-xl border px-2.5 py-2 text-left transition-all ${
                         isActive
-                          ? "border-blue-200 bg-blue-50 shadow-sm"
-                          : "border-transparent bg-slate-50/90 hover:border-slate-200 hover:bg-white"
+                          ? "border-cyan-400 bg-[#30353a]"
+                          : "border-[#34363a] bg-[#181818] hover:bg-[#202124]"
                       }`}>
                       <span
                         className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-medium ${
                           isActive
-                            ? "bg-blue-500 text-white"
-                            : "bg-slate-200 text-slate-500 group-hover:bg-slate-300"
+                            ? "bg-cyan-400 text-black"
+                            : "bg-[#25262a] text-white group-hover:bg-[#303136]"
                         }`}>
                         {index + 1}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span
-                          className={`block truncate text-xs font-medium ${
-                            isActive ? "text-blue-700" : "text-slate-700"
-                          }`}>
+                          className={`block truncate text-xs font-medium ${"text-white"}`}>
                           {card.name || `未命名工作流 ${index + 1}`}
                         </span>
-                        <span className="mt-0.5 block truncate text-[10px] text-slate-400">
+                        <span className="mt-0.5 block truncate text-[10px] text-[#858588]">
                           {card.url || "未设置目标页面 URL"}
                         </span>
                       </span>
@@ -1478,8 +1475,8 @@ export function WorkflowManager() {
                         onClick={(event) => event.stopPropagation()}
                         className={`mt-0.5 flex shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-semibold transition ${
                           selectedCardIds.includes(card.id)
-                            ? "border-amber-300 bg-amber-100 text-amber-700 shadow-sm"
-                            : "border-slate-200 bg-white text-slate-500 hover:border-amber-200 hover:text-amber-600"
+                            ? "border-[#4a4b50] bg-[#303136] text-white"
+                            : "border-[#3a3b40] bg-[#25262a] text-white hover:bg-[#303136]"
                         }`}>
                         <input
                           type="checkbox"
@@ -1504,26 +1501,26 @@ export function WorkflowManager() {
         <div className="h-full w-full">
           <div
             style={contentStyle}
-            className="h-full min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            className="h-full min-w-0 overflow-hidden rounded-2xl border border-[#34363a] bg-[#181818]">
             <div
               ref={scrollContainerRef}
               className="min-h-0 h-full overflow-y-auto hide-scrollbar p-3">
               {cards.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 gap-3">
                   <span className="text-4xl">📋</span>
-                  <p className="text-sm text-gray-400">还没有工作流</p>
+                  <p className="text-sm text-[#858588]">还没有工作流</p>
                   <button
                     onClick={addCard}
-                    className="px-4 py-2 rounded-lg bg-blue-500 text-white text-xs hover:bg-blue-600 transition-colors">
+                    className="rounded-lg bg-cyan-500 px-4 py-2 text-xs text-black transition-colors hover:bg-cyan-400">
                     创建第一个工作流
                   </button>
                 </div>
               ) : filteredCards.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 gap-2">
-                  <p className="text-sm text-gray-400">未找到匹配的工作流</p>
+                  <p className="text-sm text-[#858588]">未找到匹配的工作流</p>
                   <button
                     onClick={() => setSearchKeyword("")}
-                    className="px-3 py-1.5 rounded-lg border border-gray-200 text-xs text-gray-500 hover:bg-gray-50 transition-colors">
+                    className="rounded-lg border border-[#3a3b40] bg-[#25262a] px-3 py-1.5 text-xs text-white transition-colors hover:bg-[#2b2c31]">
                     清空搜索
                   </button>
                 </div>
@@ -1554,20 +1551,20 @@ export function WorkflowManager() {
       </div>
 
       {showImportModal && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/35 px-4 backdrop-blur-[2px]">
-          <div className="w-full max-w-3xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-            <div className="flex items-start justify-between border-b border-slate-100 bg-slate-50 px-5 py-4">
+        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/45 px-4 backdrop-blur-sm">
+          <div className="w-full max-w-3xl overflow-hidden rounded-2xl border border-[#34363a] bg-[#25262a]">
+            <div className="flex items-start justify-between border-b border-[#34363a] bg-[#25262a] px-5 py-4">
               <div>
-                <h2 className="text-sm font-semibold text-slate-800">
+                <h2 className="text-sm font-semibold text-white">
                   导入工作流 JSON 配置
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-[#858588]">
                   支持直接粘贴 JSON，或选择本地 `.json`
                   文件。确认导入后会覆盖当前页面中的工作流内容，并写入本地存储键
                   `lxz_workflow_cards`。
                 </p>
                 <br />
-                <p>
+                <p className="text-white">
                   <strong style={{ fontSize: "12px" }}>操作指引：</strong>
                   直接粘贴内容/选择JSON文件{" "}
                   <strong style={{ color: "#3b82f6" }}>{">"}</strong>{" "}
@@ -1578,22 +1575,22 @@ export function WorkflowManager() {
               </div>
               <button
                 onClick={closeImportModal}
-                className="rounded-md px-2 py-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600">
+                className="rounded-md px-2 py-1 text-[#858588] transition hover:bg-[#303136] hover:text-white">
                 ✕
               </button>
             </div>
 
             <div className="flex flex-col gap-4 px-5 py-4">
-              <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+              <div className="rounded-xl border border-[#34363a] bg-[#181818] px-4 py-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => fileInputRef.current?.click()}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50">
+                    className="rounded-lg border border-[#3a3b40] bg-[#25262a] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#2b2c31]">
                     选择 JSON 文件
                   </button>
                   <button
                     onClick={handleImportTextValidate}
-                    className="rounded-lg border border-blue-500 bg-blue-500 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-600">
+                    className="rounded-lg bg-cyan-500 px-3 py-1.5 text-xs font-medium text-black transition hover:bg-cyan-400">
                     立即重新校验
                   </button>
                   <button
@@ -1605,7 +1602,7 @@ export function WorkflowManager() {
                       setIsImportValidating(false)
                       if (fileInputRef.current) fileInputRef.current.value = ""
                     }}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50">
+                    className="rounded-lg border border-[#3a3b40] bg-[#25262a] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#2b2c31]">
                     清空
                   </button>
                   <input
@@ -1619,27 +1616,27 @@ export function WorkflowManager() {
 
                 {pendingImportCards && (
                   <div className="mt-3 grid grid-cols-3 gap-2">
-                    <div className="rounded-lg bg-white px-3 py-2">
-                      <div className="text-[10px] uppercase tracking-wide text-slate-400">
+                    <div className="rounded-lg border border-[#34363a] bg-[#25262a] px-3 py-2">
+                      <div className="text-[10px] uppercase tracking-wide text-[#858588]">
                         工作流数量
                       </div>
-                      <div className="mt-1 text-sm font-semibold text-slate-700">
+                      <div className="mt-1 text-sm font-semibold text-white">
                         {pendingImportCards.length}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-white px-3 py-2">
-                      <div className="text-[10px] uppercase tracking-wide text-slate-400">
+                    <div className="rounded-lg border border-[#34363a] bg-[#25262a] px-3 py-2">
+                      <div className="text-[10px] uppercase tracking-wide text-[#858588]">
                         可执行工作流
                       </div>
-                      <div className="mt-1 text-sm font-semibold text-slate-700">
+                      <div className="mt-1 text-sm font-semibold text-white">
                         {pendingImportCards.filter((card) => card.url).length}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-white px-3 py-2">
-                      <div className="text-[10px] uppercase tracking-wide text-slate-400">
+                    <div className="rounded-lg border border-[#34363a] bg-[#25262a] px-3 py-2">
+                      <div className="text-[10px] uppercase tracking-wide text-[#858588]">
                         总节点数
                       </div>
-                      <div className="mt-1 text-sm font-semibold text-slate-700">
+                      <div className="mt-1 text-sm font-semibold text-white">
                         {pendingImportCards.reduce(
                           (total, card) => total + card.nodes.length,
                           0
@@ -1650,19 +1647,19 @@ export function WorkflowManager() {
                 )}
 
                 {importError && (
-                  <div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">
+                  <div className="mt-3 rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
                     {importError}
                   </div>
                 )}
 
                 {importSuccess && !importError && (
-                  <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+                  <div className="mt-3 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
                     {importSuccess}
                   </div>
                 )}
 
                 {!importText.trim() && (
-                  <div className="mt-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500">
+                  <div className="mt-3 rounded-lg border border-[#34363a] bg-[#25262a] px-3 py-2 text-xs text-[#858588]">
                     粘贴 JSON 后会自动检测并校验内容。
                   </div>
                 )}
@@ -1670,10 +1667,10 @@ export function WorkflowManager() {
 
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-medium text-slate-600">
+                  <label className="text-xs font-medium text-white">
                     JSON 内容
                   </label>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] text-[#858588]">
                     {isImportValidating
                       ? "正在自动校验..."
                       : "推荐直接粘贴 `localStorage.lxz_workflow_cards` 导出的数组内容"}
@@ -1688,19 +1685,19 @@ export function WorkflowManager() {
                     setImportSuccess("")
                   }}
                   placeholder='粘贴 JSON，例如: [{"id":"xxx","name":"工作流A","url":"https://...","nodes":[]}]'
-                  className="min-h-[320px] w-full rounded-xl border border-slate-200 bg-slate-950 px-4 py-3 font-mono text-xs leading-6 text-slate-100 outline-none transition placeholder:text-slate-500 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                  className="min-h-[320px] w-full rounded-xl border border-[#3a3b40] bg-[#181818] px-4 py-3 font-mono text-xs leading-6 text-white outline-none transition placeholder:text-[#858588] focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400/20"
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-between border-t border-slate-100 bg-white px-5 py-4">
-              <p className="text-[11px] text-slate-400">
+            <div className="flex items-center justify-between border-t border-[#34363a] bg-[#25262a] px-5 py-4">
+              <p className="text-[11px] text-[#858588]">
                 导入会保留 JSON 中的工作流结构，并自动补齐缺失字段为默认值。
               </p>
               <div className="flex items-center gap-2">
                 <button
                   onClick={closeImportModal}
-                  className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50">
+                  className="rounded-lg border border-[#3a3b40] bg-[#25262a] px-4 py-2 text-xs font-medium text-white transition hover:bg-[#2b2c31]">
                   取消
                 </button>
                 <button
@@ -1708,8 +1705,8 @@ export function WorkflowManager() {
                   disabled={!pendingImportCards}
                   className={`rounded-lg px-4 py-2 text-xs font-medium transition ${
                     pendingImportCards
-                      ? "bg-violet-600 text-white hover:bg-violet-700"
-                      : "cursor-not-allowed bg-slate-200 text-slate-400"
+                      ? "bg-cyan-500 text-black hover:bg-cyan-400"
+                      : "cursor-not-allowed bg-[#34363a] text-[#858588]"
                   }`}>
                   确认导入并覆盖
                 </button>
