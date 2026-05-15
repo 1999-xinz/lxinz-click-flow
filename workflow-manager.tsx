@@ -2,6 +2,8 @@ import "./style.css"
 
 import { useCallback, useEffect, useRef, useState } from "react"
 
+import defaultFlows from "./prod-node-flows.json"
+
 // Provide a minimal ambient `chrome` to satisfy TS in this environment
 declare const chrome: any
 
@@ -96,8 +98,20 @@ const CONTENT_LEFT_OFFSET = SIDEBAR_WIDTH + LAYOUT_GAP
 
 const loadCards = (): WorkflowCard[] => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
+    let raw = localStorage.getItem(STORAGE_KEY)
+
+    // 如果本地没有配置，则使用 prod-node-flows.json 作为默认配置并持久化
+    if (!raw) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultFlows))
+        raw = JSON.stringify(defaultFlows)
+      } catch {
+        // 写入或序列化失败则继续走空返回逻辑
+      }
+    }
+
     if (!raw) return []
+
     const cards: WorkflowCard[] = JSON.parse(raw)
     return cards.map((card) => ({
       ...card,
