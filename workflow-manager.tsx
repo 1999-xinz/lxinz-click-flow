@@ -15,14 +15,11 @@ type QueryNode = {
   expectedValue: string
   attributeName: string
   exact: boolean
-  caseSensitive: boolean
-  timeout: number
-  required: boolean
-  waitForMatch: boolean
   status: NodeStatus
   actualValue?: string
   matched?: boolean
   reason?: string
+  skipped?: boolean
 }
 
 type ActionNode = {
@@ -62,10 +59,6 @@ const createQueryNode = (): QueryNode => ({
   expectedValue: "",
   attributeName: "",
   exact: false,
-  caseSensitive: false,
-  timeout: 10000,
-  required: false,
-  waitForMatch: false,
   status: "idle"
 })
 
@@ -113,12 +106,12 @@ const loadCards = (): WorkflowCard[] => {
           return {
             ...node,
             selectorType: node.selectorType ?? "css",
-            required: node.required ?? true,
-            waitForMatch: node.waitForMatch ?? true,
+            exact: node.exact ?? false,
             status: "idle" as NodeStatus,
             actualValue: undefined,
             matched: undefined,
-            reason: undefined
+            reason: undefined,
+            skipped: undefined
           }
         }
 
@@ -141,7 +134,7 @@ const saveCards = (cards: WorkflowCard[]) => {
     ...card,
     nodes: card.nodes.map((node) => {
       const { status, ...rest } = node as any
-      const { actualValue, matched, reason, ...clean } = rest
+      const { actualValue, matched, reason, skipped, ...clean } = rest
       return clean
     })
   }))
@@ -239,11 +232,13 @@ const baseInput =
 const QueryNodeCard = ({
   node,
   onUpdate,
-  onDelete
+  onDelete,
+  onCancelWait
 }: {
   node: QueryNode
   onUpdate: (patch: Partial<QueryNode>) => void
   onDelete: () => void
+  onCancelWait: () => void
 }) => {
   return (
     <div className="rounded-lg border border-dashed border-purple-200 bg-purple-50/50 p-3 flex flex-col gap-2">
@@ -338,7 +333,7 @@ const QueryNodeCard = ({
         />
       </InputRow>
 
-      <div className="flex gap-3 items-center">
+      <div className="flex gap-3 items-center flex-wrap">
         <label className="flex items-center gap-1 cursor-pointer">
           <input
             type="checkbox"
@@ -348,41 +343,17 @@ const QueryNodeCard = ({
           />
           <span className="text-xs text-gray-500">精确匹配</span>
         </label>
-        <label className="flex items-center gap-1 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={node.caseSensitive}
-            onChange={(e) => onUpdate({ caseSensitive: e.target.checked })}
-            className="accent-purple-500"
-          />
-          <span className="text-xs text-gray-500">区分大小写</span>
-        </label>
-        <label className="flex items-center gap-1 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={node.waitForMatch}
-            onChange={(e) => onUpdate({ waitForMatch: e.target.checked })}
-            className="accent-purple-500"
-          />
-          <span className="text-xs text-gray-500">持续监听</span>
-        </label>
-        <label className="flex items-center gap-1 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={node.required}
-            onChange={(e) => onUpdate({ required: e.target.checked })}
-            className="accent-purple-500"
-          />
-          <span className="text-xs text-gray-500">失败则停止后续执行</span>
-        </label>
-        <div className="ml-auto flex items-center gap-1">
-          <span className="text-[10px] text-gray-400">超时(ms)</span>
-          <input
-            type="number"
-            className={`${baseInput} w-20`}
-            value={node.timeout}
-            onChange={(e) => onUpdate({ timeout: Number(e.target.value) })}
-          />
+        <div className="ml-auto flex items-center gap-2">
+          <span className="text-[11px] text-purple-500">
+            未命中时将持续等待，手动取消可直接跳过
+          </span>
+          {node.status === "running" && (
+            <button
+              onClick={onCancelWait}
+              className="rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700 transition hover:bg-amber-100">
+              取消等待并跳过
+            </button>
+          )}
         </div>
       </div>
 
@@ -398,13 +369,22 @@ const QueryNodeCard = ({
             <span className="text-gray-400">匹配：</span>
             <span
               className={
-                node.matched ? "text-green-600 font-medium" : "text-red-500"
+                node.skipped
+                  ? "text-amber-600 font-medium"
+                  : node.matched
+                    ? "text-green-600 font-medium"
+                    : "text-red-500"
               }>
-              {node.matched ? "✓ 已匹配" : "✗ 未匹配"}
+              {node.skipped ? "↷ 已跳过" : node.matched ? "✓ 已匹配" : "✗ 未匹配"}
             </span>
           </div>
           {node.reason && (
-            <div className="break-all pt-0.5 text-red-500">{node.reason}</div>
+            <div
+              className={`break-all pt-0.5 ${
+                node.skipped ? "text-amber-600" : "text-red-500"
+              }`}>
+              {node.reason}
+            </div>
           )}
         </div>
       )}
@@ -530,12 +510,14 @@ const WorkflowCardView = ({
   card,
   onUpdate,
   onDelete,
-  onExecute
+  onExecute,
+  onCancelQueryWait
 }: {
   card: WorkflowCard
   onUpdate: (patch: Partial<WorkflowCard>) => void
   onDelete: () => void
   onExecute: () => void
+  onCancelQueryWait: (nodeId: string) => void
 }) => {
   const updateNode = useCallback(
     (nodeId: string, patch: Partial<WorkflowNode>) => {
@@ -639,6 +621,7 @@ const WorkflowCardView = ({
                     node={node as QueryNode}
                     onUpdate={(patch) => updateNode(node.id, patch)}
                     onDelete={() => deleteNode(node.id)}
+                    onCancelWait={() => onCancelQueryWait(node.id)}
                   />
                 ) : (
                   <ActionNodeCard
@@ -672,13 +655,21 @@ const WorkflowCardView = ({
 export function WorkflowManager() {
   const [cards, setCards] = useState<WorkflowCard[]>([])
   const [runningAll, setRunningAll] = useState(false)
+  const [selectedCardIds, setSelectedCardIds] = useState<string[]>([])
   const [searchKeyword, setSearchKeyword] = useState("")
   const [activeDirectoryId, setActiveDirectoryId] = useState<string>("")
   const cardsRef = useRef<WorkflowCard[]>([])
   const stopFlagsRef = useRef<Record<string, boolean>>({})
+  const executionSessionsRef = useRef<Record<string, number>>({})
+  const activeTabsRef = useRef<Record<string, number>>({})
+  const activeQueryRequestsRef = useRef<Record<string, { nodeId: string; requestId: string } | undefined>>({})
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)
   const cardElementRefs = useRef<Record<string, HTMLDivElement | null>>({})
   const hasRunnableCards = cards.some((card) => card.url)
+  const runnableSelectedCards = cards.filter(
+    (card) => selectedCardIds.includes(card.id) && card.url
+  )
+  const hasRunnableSelectedCards = runnableSelectedCards.length > 0
   const filteredCards = cards.filter((card) =>
     card.name.toLowerCase().includes(searchKeyword.trim().toLowerCase())
   )
@@ -702,6 +693,12 @@ export function WorkflowManager() {
       setRunningAll(false)
     }
   }, [cards, runningAll])
+
+  useEffect(() => {
+    setSelectedCardIds((prev) =>
+      prev.filter((cardId) => cards.some((card) => card.id === cardId))
+    )
+  }, [cards])
 
   useEffect(() => {
     if (!filteredCards.length) {
@@ -796,46 +793,123 @@ export function WorkflowManager() {
     stopFlagsRef.current[cardId] = true
   }
 
+  const isSessionCurrent = (cardId: string, sessionId: number) =>
+    executionSessionsRef.current[cardId] === sessionId
+
+  const updateCardIfSessionCurrent = (
+    cardId: string,
+    sessionId: number,
+    updater: (card: WorkflowCard) => WorkflowCard
+  ) => {
+    if (!isSessionCurrent(cardId, sessionId)) return
+
+    updateCards((prev) =>
+      prev.map((card) => (card.id === cardId ? updater(card) : card))
+    )
+  }
+
+  const resetCardExecutionStates = (targetCardIds?: string[]) => {
+    const targetIds = new Set(
+      targetCardIds && targetCardIds.length
+        ? targetCardIds
+        : cardsRef.current.map((card) => card.id)
+    )
+
+    targetIds.forEach((cardId) => {
+      stopFlagsRef.current[cardId] = false
+      executionSessionsRef.current[cardId] =
+        (executionSessionsRef.current[cardId] ?? 0) + 1
+      delete activeQueryRequestsRef.current[cardId]
+    })
+
+    setRunningAll(false)
+    updateCards((prev) =>
+      prev.map((card) =>
+        targetIds.has(card.id)
+          ? {
+              ...card,
+              running: false,
+              nodes: card.nodes.map((node) => ({
+                ...node,
+                status: "idle" as NodeStatus,
+                actualValue: undefined,
+                matched: undefined,
+                reason: undefined,
+                skipped: undefined
+              }))
+            }
+          : card
+      )
+    )
+  }
+
+  const toggleCardSelected = (cardId: string) => {
+    setSelectedCardIds((prev) =>
+      prev.includes(cardId)
+        ? prev.filter((id) => id !== cardId)
+        : [...prev, cardId]
+    )
+  }
+
+  const handleExecuteSelected = () => {
+    const targetCards = cardsRef.current.filter((card) =>
+      selectedCardIds.includes(card.id)
+    )
+    if (!targetCards.length) return
+
+    targetCards.forEach((card) => {
+      if (!card.url) return
+
+      if (card.running) {
+        requestStopCard(card.id)
+        return
+      }
+
+      void executeCard(card.id)
+    })
+  }
+
   const executeCard = async (cardId: string) => {
     const card = cardsRef.current.find((c) => c.id === cardId)
     if (!card || !card.url || card.running) return
 
     stopFlagsRef.current[cardId] = false
+    const sessionId = (executionSessionsRef.current[cardId] ?? 0) + 1
+    executionSessionsRef.current[cardId] = sessionId
+    delete activeQueryRequestsRef.current[cardId]
 
-    updateCards((prev) =>
-      prev.map((c) =>
-        c.id === cardId
-          ? {
-              ...c,
-              running: true,
-              nodes: c.nodes.map((n) => ({
-                ...n,
-                status: "idle" as NodeStatus,
-                actualValue: undefined,
-                matched: undefined,
-                reason: undefined
-              }))
-            }
-          : c
-      )
-    )
+    updateCardIfSessionCurrent(cardId, sessionId, (c) => ({
+      ...c,
+      running: true,
+      nodes: c.nodes.map((n) => ({
+        ...n,
+        status: "idle" as NodeStatus,
+        actualValue: undefined,
+        matched: undefined,
+        reason: undefined,
+        skipped: undefined
+      }))
+    }))
 
     let tab: chrome.tabs.Tab
     try {
       tab = await chrome.tabs.create({ url: card.url, active: false })
     } catch {
-      updateCards((prev) =>
-        prev.map((c) => (c.id === cardId ? { ...c, running: false } : c))
-      )
+      updateCardIfSessionCurrent(cardId, sessionId, (c) => ({
+        ...c,
+        running: false
+      }))
       return
     }
 
     const tabId = tab.id!
+    activeTabsRef.current[cardId] = tabId
     const ready = await waitForTabReady(tabId)
     if (!ready) {
-      updateCards((prev) =>
-        prev.map((c) => (c.id === cardId ? { ...c, running: false } : c))
-      )
+      updateCardIfSessionCurrent(cardId, sessionId, (c) => ({
+        ...c,
+        running: false
+      }))
       return
     }
 
@@ -853,25 +927,17 @@ export function WorkflowManager() {
         let runFailed = false
 
         for (const node of currentCard.nodes) {
-          if (stopFlagsRef.current[cardId]) {
+          if (stopFlagsRef.current[cardId] || !isSessionCurrent(cardId, sessionId)) {
             runFailed = true
             break
           }
 
-          updateCards((prev) =>
-            prev.map((c) =>
-              c.id === cardId
-                ? {
-                    ...c,
-                    nodes: c.nodes.map((n) =>
-                      n.id === node.id
-                        ? { ...n, status: "running" as NodeStatus }
-                        : n
-                    )
-                  }
-                : c
+          updateCardIfSessionCurrent(cardId, sessionId, (c) => ({
+            ...c,
+            nodes: c.nodes.map((n) =>
+              n.id === node.id ? { ...n, status: "running" as NodeStatus } : n
             )
-          )
+          }))
 
           let result: any
           if (node.type === "action") {
@@ -892,79 +958,71 @@ export function WorkflowManager() {
                 ? "success"
                 : "failed"
 
-            updateCards((prev) =>
-              prev.map((c) =>
-                c.id === cardId
-                  ? {
-                      ...c,
-                      nodes: c.nodes.map((n) =>
-                        n.id === node.id
-                          ? ({
-                              ...n,
-                              status,
-                              reason:
-                                result?.reason ??
-                                result?.error ??
-                                (clicked ? "点击成功" : "点击失败")
-                            } as ActionNode)
-                          : n
-                      )
-                    }
-                  : c
+            updateCardIfSessionCurrent(cardId, sessionId, (c) => ({
+              ...c,
+              nodes: c.nodes.map((n) =>
+                n.id === node.id
+                  ? ({
+                      ...n,
+                      status,
+                      reason:
+                        result?.reason ??
+                        result?.error ??
+                        (clicked ? "点击成功" : "点击失败")
+                    } as ActionNode)
+                  : n
               )
-            )
+            }))
 
             if (hasError || !clicked) {
               runFailed = true
               break
             }
           } else {
+            const requestId = `${cardId}:${node.id}:${Date.now()}`
+            activeQueryRequestsRef.current[cardId] = {
+              nodeId: node.id,
+              requestId
+            }
+
             result = await sendMessageToTab(tabId, {
               type: "EXECUTE_QUERY",
+              requestId,
               selector: node.selector,
               selectorType: node.selectorType,
               checkType: node.checkType,
               expectedValue: node.expectedValue,
               attributeName: node.attributeName,
-              exact: node.exact,
-              caseSensitive: node.caseSensitive,
-              timeout: node.timeout,
-              waitForMatch: node.waitForMatch
+              exact: node.exact
             })
 
+            if (
+              activeQueryRequestsRef.current[cardId]?.requestId === requestId
+            ) {
+              delete activeQueryRequestsRef.current[cardId]
+            }
+
             const hasError = Boolean(result?.error)
-            const timedOut = Boolean(result?.timedOut)
-            const mismatched = result?.matched === false
-            const status: NodeStatus = hasError
-              ? "failed"
-              : timedOut
-                ? "timeout"
-                : mismatched
-                  ? "failed"
-                  : "success"
+            const skipped = Boolean(result?.skipped)
+            const status: NodeStatus = hasError ? "failed" : "success"
 
-            updateCards((prev) =>
-              prev.map((c) =>
-                c.id === cardId
-                  ? {
-                      ...c,
-                      nodes: c.nodes.map((n) =>
-                        n.id === node.id
-                          ? ({
-                              ...n,
-                              status,
-                              actualValue: result?.actualValue,
-                              matched: result?.matched,
-                              reason: result?.reason ?? result?.error
-                            } as QueryNode)
-                          : n
-                      )
-                    }
-                  : c
+            updateCardIfSessionCurrent(cardId, sessionId, (c) => ({
+              ...c,
+              nodes: c.nodes.map((n) =>
+                n.id === node.id
+                  ? ({
+                      ...n,
+                      status,
+                      actualValue: result?.actualValue,
+                      matched: result?.matched,
+                      reason: result?.reason ?? result?.error,
+                      skipped
+                    } as QueryNode)
+                  : n
               )
-            )
+            }))
 
-            if (hasError || (node.required && (timedOut || mismatched))) {
+            if (hasError) {
               runFailed = true
               break
             }
@@ -980,9 +1038,11 @@ export function WorkflowManager() {
       } while (keepRepeating)
     } finally {
       stopFlagsRef.current[cardId] = false
-      updateCards((prev) =>
-        prev.map((c) => (c.id === cardId ? { ...c, running: false } : c))
-      )
+      delete activeQueryRequestsRef.current[cardId]
+      updateCardIfSessionCurrent(cardId, sessionId, (c) => ({
+        ...c,
+        running: false
+      }))
     }
   }
 
@@ -1026,6 +1086,18 @@ export function WorkflowManager() {
     target.scrollIntoView({ behavior: "smooth", block: "start" })
   }
 
+  const handleCancelQueryWait = async (cardId: string, nodeId: string) => {
+    const activeQuery = activeQueryRequestsRef.current[cardId]
+    const tabId = activeTabsRef.current[cardId]
+
+    if (!activeQuery || activeQuery.nodeId !== nodeId || !tabId) return
+
+    await sendMessageToTab(tabId, {
+      type: "CANCEL_QUERY_WAIT",
+      requestId: activeQuery.requestId
+    })
+  }
+
   const sidebarStyle = {
     position: "fixed" as const,
     left: PAGE_HORIZONTAL_PADDING,
@@ -1053,6 +1125,23 @@ export function WorkflowManager() {
               </p>
             </div>
             <div className="flex items-center gap-2">
+              <button
+                onClick={handleExecuteSelected}
+                disabled={!hasRunnableSelectedCards}
+                title="执行勾选的工作流"
+                className={`shrink-0 min-w-[132px] px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+                  hasRunnableSelectedCards
+                    ? "border border-amber-500 bg-amber-400 text-white hover:bg-amber-500"
+                    : "border border-gray-300 bg-gray-100 text-gray-600 cursor-not-allowed"
+                }`}>
+                执行勾选工作流
+              </button>
+              <button
+                onClick={() => resetCardExecutionStates()}
+                title="刷新当前执行状态"
+                className="shrink-0 min-w-[148px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50">
+                刷新执行状态
+              </button>
               <button
                 onClick={handleExecuteAll}
                 disabled={!runningAll && !hasRunnableCards}
@@ -1139,6 +1228,21 @@ export function WorkflowManager() {
                           {card.url || "未设置目标页面 URL"}
                         </span>
                       </span>
+                      <label
+                        onClick={(event) => event.stopPropagation()}
+                        className={`mt-0.5 flex shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-semibold transition ${
+                          selectedCardIds.includes(card.id)
+                            ? "border-amber-300 bg-amber-100 text-amber-700 shadow-sm"
+                            : "border-slate-200 bg-white text-slate-500 hover:border-amber-200 hover:text-amber-600"
+                        }`}>
+                        <input
+                          type="checkbox"
+                          checked={selectedCardIds.includes(card.id)}
+                          onChange={() => toggleCardSelected(card.id)}
+                          className="h-3.5 w-3.5 accent-amber-500"
+                        />
+                        执行
+                      </label>
                     </button>
                   )
                 })}
@@ -1190,6 +1294,9 @@ export function WorkflowManager() {
                         onUpdate={(patch) => updateCard(card.id, patch)}
                         onDelete={() => deleteCard(card.id)}
                         onExecute={() => handleExecuteCard(card.id)}
+                        onCancelQueryWait={(nodeId) =>
+                          void handleCancelQueryWait(card.id, nodeId)
+                        }
                       />
                     </div>
                   ))}

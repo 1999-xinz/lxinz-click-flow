@@ -785,18 +785,138 @@ type ExecuteActionMessage = {
 
 type ExecuteQueryMessage = {
   type: "EXECUTE_QUERY"
+  requestId: string
   selector: string
   selectorType?: SelectorType
   checkType: "text" | "attribute"
   expectedValue: string
   attributeName?: string
   exact?: boolean
-  caseSensitive?: boolean
-  timeout?: number
-  waitForMatch?: boolean
 }
 
-type IncomingMessage = ExecuteActionMessage | ExecuteQueryMessage
+type CancelQueryMessage = {
+  type: "CANCEL_QUERY_WAIT"
+  requestId: string
+}
+
+type IncomingMessage =
+  | ExecuteActionMessage
+  | ExecuteQueryMessage
+  | CancelQueryMessage
+
+type PendingQueryWait = {
+  cancel: () => void
+}
+
+const pendingQueryWaits = new Map<string, PendingQueryWait>()
+
+const waitForQueryMatch = (
+  message: ExecuteQueryMessage
+): Promise<{
+  matched: boolean
+  actualValue?: string
+  reason?: string
+  skipped?: boolean
+}> => {
+  const {
+    requestId,
+    selector,
+    selectorType = "css",
+    checkType,
+    expectedValue,
+    attributeName,
+    exact = false
+  } = message
+
+  return new Promise((resolve) => {
+    let finished = false
+
+    const finish = (result: {
+      matched: boolean
+      actualValue?: string
+      reason?: string
+      skipped?: boolean
+    }) => {
+      if (finished) return
+      finished = true
+      const pending = pendingQueryWaits.get(requestId)
+      pending?.cancel()
+      pendingQueryWaits.delete(requestId)
+      resolve(result)
+    }
+
+    const observer = new MutationObserver(() => {
+      attemptMatch()
+    })
+
+    const intervalId = window.setInterval(() => {
+      attemptMatch()
+      autoScrollPageStep()
+    }, 300)
+
+    const cleanup = () => {
+      observer.disconnect()
+      window.clearInterval(intervalId)
+    }
+
+    pendingQueryWaits.set(requestId, {
+      cancel: () => {
+        cleanup()
+        finish({
+          matched: true,
+          skipped: true,
+          reason: "已取消等待，跳过当前查询节点"
+        })
+      }
+    })
+
+    const attemptMatch = () => {
+      if (checkType === "text") {
+        const result = isElementTextMatched(
+          { selector, selectorType },
+          expectedValue,
+          { exact, trim: true }
+        )
+
+        if (!result.matched) return
+
+        cleanup()
+        finish({
+          matched: true,
+          actualValue: result.text,
+          reason: result.reason
+        })
+        return
+      }
+
+      const attrName = attributeName ?? ""
+      const result = isElementAttributeMatched(
+        { selector, selectorType },
+        attrName,
+        expectedValue,
+        { exact, trim: true }
+      )
+
+      if (!result.matched) return
+
+      cleanup()
+      finish({
+        matched: true,
+        actualValue: result.value,
+        reason: result.reason
+      })
+    }
+
+    observer.observe(document.documentElement, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      characterData: true
+    })
+
+    attemptMatch()
+  })
+}
 
 chrome.runtime.onMessage.addListener(
   (message: IncomingMessage, _sender, sendResponse) => {
@@ -843,88 +963,23 @@ chrome.runtime.onMessage.addListener(
       return true // keep message channel open for async response
     }
 
+    if (message.type === "CANCEL_QUERY_WAIT") {
+      const pending = pendingQueryWaits.get(message.requestId)
+
+      if (!pending) {
+        sendResponse({ cancelled: false, reason: "未找到等待中的查询节点" })
+        return false
+      }
+
+      pending.cancel()
+      sendResponse({ cancelled: true })
+      return false
+    }
+
     if (message.type === "EXECUTE_QUERY") {
-      const {
-        selector,
-        selectorType = "css",
-        checkType,
-        expectedValue,
-        attributeName,
-        exact = false,
-        caseSensitive = true,
-        timeout = 10000,
-        waitForMatch = true
-      } = message
       ;(async () => {
-        if (checkType === "text") {
-          if (waitForMatch) {
-            // 持续监听模式：等待直到找到或超时
-            const result = await waitForElementTextMatched(
-              { selector, selectorType },
-              expectedValue,
-              { exact, caseSensitive, trim: true },
-              timeout
-            )
-            sendResponse({
-              matched: result.matched ?? false,
-              actualValue: result.text,
-              timedOut: !result.matched,
-              reason:
-                result.reason ??
-                (!result.matched ? `未匹配到目标文本: ${selector}` : undefined)
-            })
-          } else {
-            // 直接查询模式：查询一次立即返回
-            const result = await waitForElementTextMatched(
-              { selector, selectorType },
-              expectedValue,
-              { exact, caseSensitive, trim: true },
-              0
-            )
-            sendResponse({
-              matched: result.matched ?? false,
-              actualValue: result.text,
-              timedOut: false,
-              reason: result.reason
-            })
-          }
-        } else {
-          // attribute check
-          if (waitForMatch) {
-            const attrName = attributeName ?? ""
-            const result = await waitForElementAttributeMatched(
-              { selector, selectorType },
-              attrName,
-              expectedValue,
-              { exact, caseSensitive, trim: true },
-              timeout
-            )
-            sendResponse({
-              matched: result.matched ?? false,
-              actualValue: result.value,
-              timedOut: !result.matched,
-              reason:
-                result.reason ??
-                (!result.matched ? `属性未匹配: ${attrName}` : undefined)
-            })
-          } else {
-            const attrName = attributeName ?? ""
-            const result = isElementAttributeMatched(
-              { selector, selectorType },
-              attrName,
-              expectedValue,
-              { exact, caseSensitive, trim: true }
-            )
-            sendResponse({
-              matched: result.matched ?? false,
-              actualValue: result.value,
-              timedOut: false,
-              reason:
-                result.reason ??
-                (!result.matched ? `属性未匹配: ${attrName}` : undefined)
-            })
-          }
-        }
+        const result = await waitForQueryMatch(message)
+        sendResponse(result)
       })()
       return true
     }
