@@ -2,8 +2,8 @@
   "name": "lxinz-click-flow",
   "displayName": "Lxinz Click Flow",
   "version": "0.0.1",
-  "description": "A Chrome extension to automate click flows on web pages.",
-  "author": "lxinz",
+  "description": "A Chrome extension to automate click flows on web pages by Lxinz.",
+  "author": "Lxinz",
   "scripts": {
     "dev": "plasmo dev",
     "build": "plasmo build",
