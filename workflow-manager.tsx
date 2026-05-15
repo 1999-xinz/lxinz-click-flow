@@ -102,7 +102,7 @@ const loadCards = (): WorkflowCard[] => {
     return cards.map((card) => ({
       ...card,
       repeat: card.repeat ?? false,
-      collapsed: card.collapsed ?? false,
+      collapsed: false,
       running: false,
       nodes: card.nodes.map((node) => {
         if (node.type === "query") {
@@ -250,7 +250,7 @@ const validateAndNormalizeCards = (raw: unknown): WorkflowCard[] => {
           : `工作流${index + 1}`,
       url: typeof card.url === "string" ? card.url : "",
       repeat: Boolean(card.repeat),
-      collapsed: Boolean(card.collapsed),
+      collapsed: false,
       running: false,
       nodes: nodes.map((node, nodeIndex) => {
         if (!node || typeof node !== "object") {
@@ -770,6 +770,7 @@ export function WorkflowManager() {
   const [importText, setImportText] = useState("")
   const [importError, setImportError] = useState("")
   const [importSuccess, setImportSuccess] = useState("")
+  const [isImportValidating, setIsImportValidating] = useState(false)
   const [pendingImportCards, setPendingImportCards] = useState<
     WorkflowCard[] | null
   >(null)
@@ -966,6 +967,7 @@ export function WorkflowManager() {
     setImportText("")
     setImportError("")
     setImportSuccess("")
+    setIsImportValidating(false)
     setPendingImportCards(null)
     if (fileInputRef.current) {
       fileInputRef.current.value = ""
@@ -983,6 +985,7 @@ export function WorkflowManager() {
   }
 
   const handleImportTextValidate = () => {
+    setIsImportValidating(false)
     try {
       const nextCards = parseImportCards(importText)
       setPendingImportCards(nextCards)
@@ -1007,6 +1010,7 @@ export function WorkflowManager() {
       const fileText = await file.text()
       setImportText(fileText)
       const nextCards = parseImportCards(fileText)
+      setIsImportValidating(false)
       setPendingImportCards(nextCards)
       setImportError("")
       setImportSuccess(
@@ -1015,6 +1019,7 @@ export function WorkflowManager() {
     } catch (error) {
       setPendingImportCards(null)
       setImportSuccess("")
+      setIsImportValidating(false)
       setImportError(
         error instanceof Error ? error.message : "文件读取或解析失败"
       )
@@ -1024,13 +1029,56 @@ export function WorkflowManager() {
   const applyImportedCards = () => {
     if (!pendingImportCards) return
 
+    const normalizedImportedCards = pendingImportCards.map((card) => ({
+      ...card,
+      collapsed: false
+    }))
+
     resetCardExecutionStates()
     setSelectedCardIds([])
     setSearchKeyword("")
-    setCards(pendingImportCards)
-    cardsRef.current = pendingImportCards
+    setCards(normalizedImportedCards)
+    cardsRef.current = normalizedImportedCards
     closeImportModal()
   }
+
+  useEffect(() => {
+    if (!showImportModal) return
+
+    const trimmed = importText.trim()
+    if (!trimmed) {
+      setIsImportValidating(false)
+      setPendingImportCards(null)
+      setImportError("")
+      setImportSuccess("")
+      return
+    }
+
+    setIsImportValidating(true)
+    setImportError("")
+    setImportSuccess("正在自动校验 JSON 内容…")
+
+    const timer = window.setTimeout(() => {
+      try {
+        const nextCards = parseImportCards(importText)
+        setPendingImportCards(nextCards)
+        setImportError("")
+        setImportSuccess(`JSON 校验通过，共 ${nextCards.length} 个工作流`)
+      } catch (error) {
+        setPendingImportCards(null)
+        setImportSuccess("")
+        setImportError(
+          error instanceof Error ? error.message : "JSON 校验失败，请检查格式"
+        )
+      } finally {
+        setIsImportValidating(false)
+      }
+    }, 320)
+
+    return () => {
+      window.clearTimeout(timer)
+    }
+  }, [importText, showImportModal])
 
   const toggleCardSelected = (cardId: string) => {
     setSelectedCardIds((prev) =>
@@ -1437,7 +1485,7 @@ export function WorkflowManager() {
                           type="checkbox"
                           checked={selectedCardIds.includes(card.id)}
                           onChange={() => toggleCardSelected(card.id)}
-                          className="h-3.5 w-3.5 accent-amber-500"
+                          className="h-3.5 w-3.5 cursor-pointer accent-amber-500"
                         />
                         执行
                       </label>
@@ -1518,6 +1566,15 @@ export function WorkflowManager() {
                   文件。确认导入后会覆盖当前页面中的工作流内容，并写入本地存储键
                   `lxz_workflow_cards`。
                 </p>
+                <br />
+                <p>
+                  <strong style={{ fontSize: "12px" }}>操作指引：</strong>
+                  直接粘贴内容/选择JSON文件{" "}
+                  <strong style={{ color: "#3b82f6" }}>{">"}</strong>{" "}
+                  校验JSON内容{" "}
+                  <strong style={{ color: "#3b82f6" }}>{">"}</strong>{" "}
+                  确认导入并覆盖
+                </p>
               </div>
               <button
                 onClick={closeImportModal}
@@ -1537,7 +1594,7 @@ export function WorkflowManager() {
                   <button
                     onClick={handleImportTextValidate}
                     className="rounded-lg border border-blue-500 bg-blue-500 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-blue-600">
-                    校验 JSON 内容
+                    立即重新校验
                   </button>
                   <button
                     onClick={() => {
@@ -1545,6 +1602,7 @@ export function WorkflowManager() {
                       setPendingImportCards(null)
                       setImportError("")
                       setImportSuccess("")
+                      setIsImportValidating(false)
                       if (fileInputRef.current) fileInputRef.current.value = ""
                     }}
                     className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50">
@@ -1602,6 +1660,12 @@ export function WorkflowManager() {
                     {importSuccess}
                   </div>
                 )}
+
+                {!importText.trim() && (
+                  <div className="mt-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-500">
+                    粘贴 JSON 后会自动检测并校验内容。
+                  </div>
+                )}
               </div>
 
               <div className="flex flex-col gap-2">
@@ -1610,8 +1674,9 @@ export function WorkflowManager() {
                     JSON 内容
                   </label>
                   <span className="text-[11px] text-slate-400">
-                    推荐直接粘贴 `localStorage.lxz_workflow_cards`
-                    导出的数组内容
+                    {isImportValidating
+                      ? "正在自动校验..."
+                      : "推荐直接粘贴 `localStorage.lxz_workflow_cards` 导出的数组内容"}
                   </span>
                 </div>
                 <textarea

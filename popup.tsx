@@ -1,15 +1,23 @@
 import "./style.css"
 
+import { WorkflowManager } from "./workflow-manager"
+
+const MANAGER_VIEW_QUERY = "view=manager"
+
 const openWorkflowPage = () => {
-  chrome.runtime.openOptionsPage(() => {
-    if (chrome.runtime.lastError) {
-      const optionsUrl = chrome.runtime.getURL("options.html")
-      chrome.tabs.create({ url: optionsUrl })
-    }
-  })
+  const managerUrl = chrome.runtime.getURL(`popup.html?${MANAGER_VIEW_QUERY}`)
+  chrome.tabs.create({ url: managerUrl })
 }
 
 function IndexPopup() {
+  const isManagerView =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("view") === "manager"
+
+  if (isManagerView) {
+    return <WorkflowManager />
+  }
+
   return (
     <div className="w-[320px] p-4 bg-white text-black">
       <div className="flex flex-col gap-2">
