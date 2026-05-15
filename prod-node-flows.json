@@ -1,263 +1,263 @@
 [
-	{
-		"id": "qf2nbbe",
-		"name": "admin-ap",
-		"url": "https://devops.aliyun.com/appstack/app/publish-admin-app/workflow/9957f5fa760c498ea0699baeaf15dd2d/stage/85fd0f17488647cd8598282a5e218e9a/current",
-		"nodes": [
-			{
-				"id": "ultdxiu",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "//*[@id=\"workflow-pipeline-wrap\"]/div/div[1]/main/header/section/section/section/button",
-				"waitSelectorType": "xpath",
-				"clickSelector": "//*[@id=\"workflow-pipeline-wrap\"]/div/div[1]/main/header/section/section/section/button",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			},
-			{
-				"id": "1m3ociz",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"waitSelectorType": "xpath",
-				"clickSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			}
-		],
-		"repeat": false,
-		"collapsed": true
-	},
-	{
-		"id": "xi0ebzk",
-		"name": "admin-cb",
-		"url": "https://devops.aliyun.com/appstack/app/publish-admin-tenant-app/workflow/ac915d67f1a249cbb0c964e5296f17a0/stage/73f7415f4d164a76b94a452cfb66c8c0/current",
-		"nodes": [
-			{
-				"id": "of5atn6",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "//*[@id=\"workflow-pipeline-wrap\"]/div/div[1]/main/header/section/section/section/button",
-				"waitSelectorType": "xpath",
-				"clickSelector": "//*[@id=\"workflow-pipeline-wrap\"]/div/div[1]/main/header/section/section/section/button",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			},
-			{
-				"id": "yo1g1lf",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"waitSelectorType": "xpath",
-				"clickSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			}
-		],
-		"repeat": false,
-		"collapsed": true
-	},
-	{
-		"id": "wlfc5ys",
-		"name": "admin-yurex",
-		"url": "https://devops.aliyun.com/appstack/app/publish-admin-yurex-app/workflow/97cab3838c91442d9624bac2f86e1c7c/stage/ef10f098f5504857ad78a7d80fac1ce4/current",
-		"nodes": [
-			{
-				"id": "dwodnl9",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "//*[@id=\"workflow-pipeline-wrap\"]/div/div[1]/main/header/section/section/section/button",
-				"waitSelectorType": "xpath",
-				"clickSelector": "//*[@id=\"workflow-pipeline-wrap\"]/div/div[1]/main/header/section/section/section/button",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			},
-			{
-				"id": "m886uuw",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"waitSelectorType": "xpath",
-				"clickSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			}
-		],
-		"repeat": false,
-		"collapsed": true
-	},
-	{
-		"id": "l8t0d7d",
-		"name": "user-ap",
-		"url": "https://devops.aliyun.com/appstack/app/publish-user-app/workflow/680c5ad6bd4c4d3d86496abefbc2cdc2/stage/8d7efd9da1fa46b2ad02ed0735ba3b56/current",
-		"nodes": [
-			{
-				"id": "8wclog7",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "//*[@id=\"workflow-pipeline-wrap\"]/div/div[1]/main/header/section/section/section/button",
-				"waitSelectorType": "xpath",
-				"clickSelector": "//*[@id=\"workflow-pipeline-wrap\"]/div/div[1]/main/header/section/section/section/button",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			},
-			{
-				"id": "xa2jdww",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"waitSelectorType": "xpath",
-				"clickSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			}
-		],
-		"repeat": false,
-		"collapsed": true
-	},
-	{
-		"id": "0nb5w02",
-		"name": "user-cb",
-		"url": "https://devops.aliyun.com/appstack/app/publish-user-tenant-app/workflow/55fbbe7526844308b67587c2fc7f0c66/stage/755744fbcac4468dbeade4ea52a4c0e0/current",
-		"nodes": [
-			{
-				"id": "nzson3o",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "//*[@id=\"workflow-pipeline-wrap\"]/div/div[1]/main/header/section/section/section/button",
-				"waitSelectorType": "xpath",
-				"clickSelector": "//*[@id=\"workflow-pipeline-wrap\"]/div/div[1]/main/header/section/section/section/button",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			},
-			{
-				"id": "w9i3kz1",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"waitSelectorType": "xpath",
-				"clickSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			}
-		],
-		"repeat": false,
-		"collapsed": true
-	},
-	{
-		"id": "40nxoz2",
-		"name": "user-yurex",
-		"url": "https://devops.aliyun.com/appstack/app/publish-user-yurex-app/workflow/5828c3174e1b4946b8b25cd470a2e82d/stage/474ffca402b8435687066f8eac229b07/current",
-		"nodes": [
-			{
-				"id": "744ib7g",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "//*[@id=\"workflow-pipeline-wrap\"]/div/div[1]/main/header/section/section/section/button",
-				"waitSelectorType": "xpath",
-				"clickSelector": "//*[@id=\"workflow-pipeline-wrap\"]/div/div[1]/main/header/section/section/section/button",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			},
-			{
-				"id": "qvkx5kd",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"waitSelectorType": "xpath",
-				"clickSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			}
-		],
-		"repeat": false,
-		"collapsed": true
-	},
-	{
-		"id": "96bhfvy",
-		"name": "global",
-		"url": "https://devops.aliyun.com/appstack/app/global-console/workflow/509001097eb344149962f6fd9cdf85e6/stage/b116a1d03ae24bedbab9d7adf65ec4d4/current",
-		"nodes": [
-			{
-				"id": "2n3scpl",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "//*[@id=\"workflow-pipeline-wrap\"]/div/div[1]/main/header/section/section/section/button",
-				"waitSelectorType": "xpath",
-				"clickSelector": "//*[@id=\"workflow-pipeline-wrap\"]/div/div[1]/main/header/section/section/section/button",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			},
-			{
-				"id": "45ipapm",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"waitSelectorType": "xpath",
-				"clickSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			}
-		],
-		"repeat": false,
-		"collapsed": true
-	},
-	{
-		"id": "wnt4hps",
-		"name": "test-admin-publish-app",
-		"url": "https://devops.aliyun.com/appstack/app/test-admin-publish-app/workflow/b20755235abd4190b48697fb5d427d17/stage/135ad6815a0b43ba86ba1f2462bddcce/current",
-		"nodes": [
-			{
-				"id": "o74988y",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "//*[@id=\"workflow-pipeline-wrap\"]/div/div[1]/main/header/section/section/section/button",
-				"waitSelectorType": "xpath",
-				"clickSelector": "//*[@id=\"workflow-pipeline-wrap\"]/div/div[1]/main/header/section/section/section/button",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			},
-			{
-				"id": "83xk8od",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"waitSelectorType": "xpath",
-				"clickSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			}
-		],
-		"repeat": false,
-		"collapsed": true
-	},
-	{
-		"id": "0zhff4l",
-		"name": "test-user-publish-app",
-		"url": "https://devops.aliyun.com/appstack/app/test-user-publish-app/workflow/79d5e71f11a14d7bb409055333bb16c9/stage/b539872b5ac14a51984f17c3a3bb8759/current",
-		"nodes": [
-			{
-				"id": "hhwnrjc",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"waitSelectorType": "xpath",
-				"clickSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			},
-			{
-				"id": "e0sx256",
-				"type": "action",
-				"label": "操作节点",
-				"waitSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"waitSelectorType": "xpath",
-				"clickSelector": "/html/body/div[4]/div[2]/div[3]/div/div/button[2]",
-				"clickSelectorType": "xpath",
-				"timeout": 1000000
-			}
-		],
-		"repeat": false,
-		"collapsed": true
-	}
+  {
+    "id": "qf2nbbe",
+    "name": "admin-ap",
+    "url": "https://devops.aliyun.com/appstack/app/publish-admin-app/workflow/9957f5fa760c498ea0699baeaf15dd2d/stage/85fd0f17488647cd8598282a5e218e9a/current",
+    "nodes": [
+      {
+        "id": "ultdxiu",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "waitSelectorType": "css",
+        "clickSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      },
+      {
+        "id": "z6hqxqk",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "waitSelectorType": "css",
+        "clickSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      }
+    ],
+    "repeat": false,
+    "collapsed": false
+  },
+  {
+    "id": "xi0ebzk",
+    "name": "admin-cb",
+    "url": "https://devops.aliyun.com/appstack/app/publish-admin-tenant-app/workflow/ac915d67f1a249cbb0c964e5296f17a0/stage/73f7415f4d164a76b94a452cfb66c8c0/current",
+    "nodes": [
+      {
+        "id": "of5atn6",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "waitSelectorType": "css",
+        "clickSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      },
+      {
+        "id": "yo1g1lf",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "waitSelectorType": "css",
+        "clickSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      }
+    ],
+    "repeat": false,
+    "collapsed": false
+  },
+  {
+    "id": "wlfc5ys",
+    "name": "admin-yurex",
+    "url": "https://devops.aliyun.com/appstack/app/publish-admin-yurex-app/workflow/97cab3838c91442d9624bac2f86e1c7c/stage/ef10f098f5504857ad78a7d80fac1ce4/current",
+    "nodes": [
+      {
+        "id": "dwodnl9",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "waitSelectorType": "css",
+        "clickSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      },
+      {
+        "id": "m886uuw",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "waitSelectorType": "css",
+        "clickSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      }
+    ],
+    "repeat": false,
+    "collapsed": false
+  },
+  {
+    "id": "l8t0d7d",
+    "name": "user-ap",
+    "url": "https://devops.aliyun.com/appstack/app/publish-user-app/workflow/680c5ad6bd4c4d3d86496abefbc2cdc2/stage/8d7efd9da1fa46b2ad02ed0735ba3b56/current",
+    "nodes": [
+      {
+        "id": "8wclog7",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "waitSelectorType": "css",
+        "clickSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      },
+      {
+        "id": "xa2jdww",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "waitSelectorType": "css",
+        "clickSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      }
+    ],
+    "repeat": false,
+    "collapsed": false
+  },
+  {
+    "id": "0nb5w02",
+    "name": "user-cb",
+    "url": "https://devops.aliyun.com/appstack/app/publish-user-tenant-app/workflow/55fbbe7526844308b67587c2fc7f0c66/stage/755744fbcac4468dbeade4ea52a4c0e0/current",
+    "nodes": [
+      {
+        "id": "nzson3o",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "waitSelectorType": "css",
+        "clickSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      },
+      {
+        "id": "w9i3kz1",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "waitSelectorType": "css",
+        "clickSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      }
+    ],
+    "repeat": false,
+    "collapsed": false
+  },
+  {
+    "id": "40nxoz2",
+    "name": "user-yurex",
+    "url": "https://devops.aliyun.com/appstack/app/publish-user-yurex-app/workflow/5828c3174e1b4946b8b25cd470a2e82d/stage/474ffca402b8435687066f8eac229b07/current",
+    "nodes": [
+      {
+        "id": "744ib7g",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "waitSelectorType": "css",
+        "clickSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      },
+      {
+        "id": "qvkx5kd",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "waitSelectorType": "css",
+        "clickSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      }
+    ],
+    "repeat": false,
+    "collapsed": false
+  },
+  {
+    "id": "96bhfvy",
+    "name": "global",
+    "url": "https://devops.aliyun.com/appstack/app/global-console/workflow/509001097eb344149962f6fd9cdf85e6/stage/b116a1d03ae24bedbab9d7adf65ec4d4/current",
+    "nodes": [
+      {
+        "id": "2n3scpl",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "waitSelectorType": "css",
+        "clickSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      },
+      {
+        "id": "45ipapm",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "waitSelectorType": "css",
+        "clickSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      }
+    ],
+    "repeat": false,
+    "collapsed": false
+  },
+  {
+    "id": "wnt4hps",
+    "name": "test-admin-publish-app",
+    "url": "https://devops.aliyun.com/appstack/app/test-admin-publish-app/workflow/b20755235abd4190b48697fb5d427d17/stage/135ad6815a0b43ba86ba1f2462bddcce/current",
+    "nodes": [
+      {
+        "id": "o74988y",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "waitSelectorType": "css",
+        "clickSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      },
+      {
+        "id": "83xk8od",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "waitSelectorType": "css",
+        "clickSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      }
+    ],
+    "repeat": false,
+    "collapsed": false
+  },
+  {
+    "id": "0zhff4l",
+    "name": "test-user-publish-app",
+    "url": "https://devops.aliyun.com/appstack/app/test-user-publish-app/workflow/79d5e71f11a14d7bb409055333bb16c9/stage/b539872b5ac14a51984f17c3a3bb8759/current",
+    "nodes": [
+      {
+        "id": "hhwnrjc",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "waitSelectorType": "css",
+        "clickSelector": "#workflow-pipeline-wrap > div > div:nth-child(1) > main > header > section > section > section > button",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      },
+      {
+        "id": "e0sx256",
+        "type": "action",
+        "label": "操作节点",
+        "waitSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "waitSelectorType": "css",
+        "clickSelector": "body > div.next-overlay-wrapper.opened > div.next-dialog.next-closeable.next-overlay-inner.run-param-config > div.next-dialog-footer.next-align-right > div > div > button.next-btn.next-medium.next-btn-primary.isTwoToThreeCNCharBtn.is-yunxiao",
+        "clickSelectorType": "css",
+        "timeout": 1000000
+      }
+    ],
+    "repeat": false,
+    "collapsed": false
+  }
 ]
