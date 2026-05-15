@@ -31,7 +31,23 @@
       "default_popup": "popup.html"
     },
     "host_permissions": [
-      "https://*/*"
+      "https://*/*",
+      "<all_urls>"
+    ],
+    "permissions": [
+      "scripting"
+    ],
+    "content_scripts": [
+      {
+        "matches": [
+          "<all_urls>"
+        ],
+        "js": [
+          "../content.ts"
+        ],
+        "all_frames": false,
+        "run_at": "document_idle"
+      }
     ]
   }
 }
